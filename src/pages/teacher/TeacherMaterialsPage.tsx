@@ -317,7 +317,7 @@ export function TeacherMaterialsPage() {
             {classes.length === 0 && <option value="">Belum ada kelas</option>}
             {classes.map((c) => (
               <option key={c.id} value={c.id}>
-                {c.class_name} (Kelas {c.grade_level})
+                {c.class_name} (Kelas {c.grade_level} SMP)
               </option>
             ))}
           </select>

@@ -77,7 +77,7 @@ export function StudentLayout() {
           </div>
           <div>
             <div className="font-extrabold text-slate-900 leading-tight">EDUCLASS IPS</div>
-            <div className="text-xs text-slate-500">Portal Siswa SD</div>
+            <div className="text-xs text-slate-500">Portal Siswa SMP</div>
           </div>
         </div>
 

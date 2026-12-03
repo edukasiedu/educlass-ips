@@ -1,17 +1,43 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { ArrowLeft, CheckCircle2, ExternalLink, FileText, Sparkles } from 'lucide-react';
+import { ArrowLeft, BookOpen, CheckCircle2, PlayCircle, Sparkles, X } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
 import { useAuth } from '../../contexts/AuthContext';
+import { useToast } from '../../contexts/ToastContext';
+import { FlipbookPdfModal } from '../../components/materials/FlipbookPdfModal';
 import { LearningMaterial } from '../../types';
+
+function getEmbedVideoUrl(rawUrl: string): string | null {
+  try {
+    const url = new URL(rawUrl);
+    if (url.hostname.includes('youtube.com')) {
+      const v = url.searchParams.get('v');
+      if (v) return `https://www.youtube.com/embed/${v}?autoplay=1`;
+      if (url.pathname.includes('/shorts/')) {
+        const id = url.pathname.split('/shorts/')[1]?.split('/')[0];
+        if (id) return `https://www.youtube.com/embed/${id}?autoplay=1`;
+      }
+      if (url.pathname.includes('/embed/')) return rawUrl;
+    }
+    if (url.hostname.includes('youtu.be')) {
+      const id = url.pathname.replace('/', '');
+      if (id) return `https://www.youtube.com/embed/${id}?autoplay=1`;
+    }
+  } catch {
+    return null;
+  }
+  return null;
+}
 
 export function StudentMaterialDetailPage() {
   const { id } = useParams<{ id: string }>();
   const { user } = useAuth();
+  const { showAlert } = useToast();
   const [material, setMaterial] = useState<LearningMaterial | null>(null);
   const [completed, setCompleted] = useState(false);
   const [saving, setSaving] = useState(false);
-  const [message, setMessage] = useState('');
+  const [showFlipbook, setShowFlipbook] = useState(false);
+  const [showVideoModal, setShowVideoModal] = useState(false);
 
   useEffect(() => {
     if (!id || !user) return;
@@ -35,15 +61,19 @@ export function StudentMaterialDetailPage() {
     setSaving(true);
     const { error } = await supabase.rpc('complete_material', { p_material_id: id });
     setSaving(false);
-    if (!error) {
-      setCompleted(true);
-      setMessage('Hebat! Materi selesai dipelajari dan kamu mendapatkan poin belajar.');
+    if (error) {
+      showAlert('Gagal menyimpan progres materi.', 'error');
+      return;
     }
+    setCompleted(true);
+    showAlert('Hebat! Materi selesai dipelajari (+10 Poin).', 'success');
   };
 
   if (!material) {
     return <div className="py-10 text-center text-slate-500">Memuat materi...</div>;
   }
+
+  const embedUrl = material.video_url ? getEmbedVideoUrl(material.video_url) : null;
 
   return (
     <div className="max-w-3xl mx-auto space-y-6">
@@ -77,17 +107,16 @@ export function StudentMaterialDetailPage() {
         {material.pdf_url && (
           <div className="p-4 rounded-2xl bg-blue-50 border border-blue-200 flex items-center justify-between gap-3">
             <div>
-              <div className="font-extrabold text-sm text-blue-900">Dokumen Materi (PDF)</div>
-              <div className="text-xs text-blue-700">Buka atau unduh bacaan tambahan dari guru</div>
+              <div className="font-extrabold text-sm text-blue-900">Buku / Modul Materi (PDF)</div>
+              <div className="text-xs text-blue-700">Baca materi dalam tampilan buku interaktif (Flipbook)</div>
             </div>
-            <a
-              href={material.pdf_url}
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-primary text-white text-sm font-extrabold hover:bg-blue-700"
+            <button
+              type="button"
+              onClick={() => setShowFlipbook(true)}
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-primary text-white text-sm font-extrabold hover:bg-blue-700 shrink-0"
             >
-              <FileText className="w-4 h-4" /> Buka PDF
-            </a>
+              <BookOpen className="w-4 h-4" /> Buka Flipbook
+            </button>
           </div>
         )}
 
@@ -95,16 +124,15 @@ export function StudentMaterialDetailPage() {
           <div className="p-4 rounded-2xl bg-amber-50 border border-amber-200 flex items-center justify-between gap-3">
             <div>
               <div className="font-extrabold text-sm text-amber-900">Video Pembelajaran</div>
-              <div className="text-xs text-amber-700">Tonton video pendukung dari guru</div>
+              <div className="text-xs text-amber-700">Tonton video materi langsung di pop-up pemutar</div>
             </div>
-            <a
-              href={material.video_url}
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-amber-500 text-white text-sm font-extrabold hover:bg-amber-600"
+            <button
+              type="button"
+              onClick={() => setShowVideoModal(true)}
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-amber-500 text-white text-sm font-extrabold hover:bg-amber-600 shrink-0"
             >
-              Tonton Video <ExternalLink className="w-4 h-4" />
-            </a>
+              <PlayCircle className="w-4 h-4" /> Tonton Video
+            </button>
           </div>
         )}
 
@@ -112,13 +140,6 @@ export function StudentMaterialDetailPage() {
           <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-1">
             <h2 className="font-extrabold text-sm text-slate-900">Rangkuman</h2>
             <p className="text-sm text-slate-600">{material.summary}</p>
-          </div>
-        )}
-
-        {message && (
-          <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 font-bold text-sm flex items-center gap-2">
-            <Sparkles className="w-5 h-5 text-success shrink-0" />
-            {message}
           </div>
         )}
 
@@ -131,13 +152,63 @@ export function StudentMaterialDetailPage() {
             <button
               onClick={handleComplete}
               disabled={saving}
-              className="px-6 py-3.5 rounded-2xl bg-success text-white font-extrabold hover:bg-emerald-600 transition"
+              className="inline-flex items-center gap-2 px-6 py-3.5 rounded-2xl bg-success text-white font-extrabold hover:bg-emerald-600 transition"
             >
+              <Sparkles className="w-5 h-5" />
               {saving ? 'Menyimpan...' : 'Tandai Materi Selesai (+10 Poin)'}
             </button>
           )}
         </div>
       </article>
+
+      {/* Pop-up Flipbook PDF */}
+      {showFlipbook && material.pdf_url && (
+        <FlipbookPdfModal
+          pdfUrl={material.pdf_url}
+          title={material.title}
+          onClose={() => setShowFlipbook(false)}
+        />
+      )}
+
+      {/* Pop-up Video Player */}
+      {showVideoModal && material.video_url && (
+        <div className="fixed inset-0 bg-slate-950/80 backdrop-blur-xs z-[120] flex items-center justify-center p-4">
+          <div className="bg-slate-900 rounded-2xl max-w-3xl w-full overflow-hidden shadow-2xl border border-slate-700">
+            <div className="px-4 py-3 flex items-center justify-between text-white border-b border-slate-700">
+              <span className="font-bold text-sm truncate">Video: {material.title}</span>
+              <button
+                onClick={() => setShowVideoModal(false)}
+                className="p-1.5 rounded-lg bg-slate-800 hover:bg-red-600 transition"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            <div className="aspect-video bg-black flex items-center justify-center">
+              {embedUrl ? (
+                <iframe
+                  src={embedUrl}
+                  title={material.title}
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                  allowFullScreen
+                  className="w-full h-full"
+                />
+              ) : (
+                <div className="text-center text-white p-6 space-y-3">
+                  <p className="text-sm text-slate-300">Video eksternal siap diputar di tautan berikut:</p>
+                  <a
+                    href={material.video_url}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-block px-5 py-2.5 rounded-xl bg-amber-500 text-white font-bold text-sm"
+                  >
+                    Buka Pemutar Video
+                  </a>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

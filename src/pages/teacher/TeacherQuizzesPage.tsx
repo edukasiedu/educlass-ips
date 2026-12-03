@@ -30,6 +30,7 @@ const emptyQuestion = (): DraftQuestion => ({
     { text: '', image_url: '', is_correct: true },
     { text: '', image_url: '', is_correct: false },
     { text: '', image_url: '', is_correct: false },
+    { text: '', image_url: '', is_correct: false },
   ],
 });
 
@@ -141,9 +142,10 @@ export function TeacherQuizzesPage() {
         { text: 'Benar', image_url: '', is_correct: true },
         { text: 'Salah', image_url: '', is_correct: false },
       ];
-    } else if (newType === 'multiple_choice' && copy[qi].options.length < 3) {
+    } else if (newType === 'multiple_choice' && copy[qi].options.length < 4) {
       copy[qi].options = [
         { text: '', image_url: '', is_correct: true },
+        { text: '', image_url: '', is_correct: false },
         { text: '', image_url: '', is_correct: false },
         { text: '', image_url: '', is_correct: false },
       ];
@@ -480,6 +482,11 @@ export function TeacherQuizzesPage() {
                               setQuestions(copy);
                             }}
                           />
+                          {q.question_type === 'multiple_choice' && (
+                            <span className="w-6 text-xs font-extrabold text-slate-600">
+                              {['A', 'B', 'C', 'D'][oi] || oi + 1}.
+                            </span>
+                          )}
                           <input
                             type="text"
                             required={q.question_type === 'multiple_choice' && !opt.image_url}
@@ -490,7 +497,7 @@ export function TeacherQuizzesPage() {
                               copy[qi].options[oi].text = e.target.value;
                               setQuestions(copy);
                             }}
-                            placeholder={`Opsi ${oi + 1}`}
+                            placeholder={q.question_type === 'multiple_choice' ? `Pilihan ${['A', 'B', 'C', 'D'][oi] || oi + 1}` : `Opsi ${oi + 1}`}
                             className="flex-1 px-3 py-1.5 rounded-lg border border-slate-300 text-sm"
                           />
                           {q.question_type === 'multiple_choice' && (

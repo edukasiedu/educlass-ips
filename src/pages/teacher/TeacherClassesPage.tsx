@@ -156,9 +156,9 @@ export function TeacherClassesPage() {
             onChange={(e) => setGradeLevel(Number(e.target.value) as 1 | 2 | 3)}
             className="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm"
           >
-            <option value={1}>Kelas 1 SD</option>
-            <option value={2}>Kelas 2 SD</option>
-            <option value={3}>Kelas 3 SD</option>
+            <option value={1}>Kelas 1 SMP (VII)</option>
+            <option value={2}>Kelas 2 SMP (VIII)</option>
+            <option value={3}>Kelas 3 SMP (IX)</option>
           </select>
         </div>
         <button
@@ -182,7 +182,7 @@ export function TeacherClassesPage() {
               <div className="flex items-start justify-between gap-2">
                 <div>
                   <span className="px-2.5 py-0.5 rounded-full bg-blue-50 text-primary text-xs font-bold">
-                    Kelas {cls.grade_level} • {cls.academic_year}
+                    Kelas {cls.grade_level} SMP • {cls.academic_year}
                   </span>
                   <h2 className="text-lg font-bold text-slate-900 mt-1">{cls.class_name}</h2>
                 </div>
@@ -270,9 +270,9 @@ export function TeacherClassesPage() {
                   onChange={(e) => setEditGrade(Number(e.target.value) as 1 | 2 | 3)}
                   className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm"
                 >
-                  <option value={1}>Kelas 1 SD</option>
-                  <option value={2}>Kelas 2 SD</option>
-                  <option value={3}>Kelas 3 SD</option>
+                  <option value={1}>Kelas 1 SMP (VII)</option>
+                  <option value={2}>Kelas 2 SMP (VIII)</option>
+                  <option value={3}>Kelas 3 SMP (IX)</option>
                 </select>
               </div>
               <div>

@@ -40,15 +40,13 @@ export function LandingPage() {
         <div className="max-w-6xl mx-auto px-4 grid md:grid-cols-2 gap-10 items-center">
           <div className="space-y-6">
             <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-amber-100 text-amber-800 text-xs font-extrabold uppercase tracking-wide">
-              <Sparkles className="w-4 h-4" /> Untuk Siswa SD Kelas 1–3
+              <Sparkles className="w-4 h-4" /> Untuk Siswa SMP Kelas 1–3 (VII–IX)
             </span>
             <h1 className="text-3xl sm:text-5xl font-extrabold text-slate-900 leading-tight">
-              Belajar IPS Jadi Lebih Seru, Mudah, dan Menyenangkan!
+              Belajar IPS SMP Jadi Lebih Interaktif dan Terstruktur!
             </h1>
             <p className="text-base sm:text-lg text-slate-600 leading-relaxed">
-              EDUCLASS IPS membantu siswa kelas 1, 2, dan 3 mengenal diri, keluarga, lingkungan,
-              serta budaya Indonesia lewat materi bergambar, video pilihan guru, kuis interaktif, dan
-              pengumpulan lencana prestasi.
+              EDUCLASS IPS membantu siswa SMP kelas 1, 2, dan 3 (VII–IX) memahami dinamika sosial, geografi, ekonomi, dan sejarah lewat materi flipbook PDF, video pembelajaran, kuis CBT, serta pencapaian poin per bab.
             </p>
             <div className="flex flex-wrap gap-3">
               <Link
@@ -72,15 +70,15 @@ export function LandingPage() {
                 <GraduationCap className="w-7 h-7" />
               </div>
               <div>
-                <h2 className="font-extrabold text-lg text-slate-900">Petualangan IPS SD</h2>
+                <h2 className="font-extrabold text-lg text-slate-900">Kurikulum IPS SMP</h2>
                 <p className="text-sm text-slate-500">Materi terstruktur sesuai tingkat kelas</p>
               </div>
             </div>
             <div className="space-y-3">
               {[
-                { grade: 'Kelas 1', desc: 'Mengenal Diri, Keluarga, Lingkungan Rumah & Sekolah' },
-                { grade: 'Kelas 2', desc: 'Gotong Royong, Denah Sederhana & Kebutuhan Sehari-hari' },
-                { grade: 'Kelas 3', desc: 'Kenampakan Alam, Keragaman Budaya & Jenis Pekerjaan' },
+                { grade: 'Kelas 1', desc: 'Ruang & Interaksi Antarruang, Lembaga Sosial, dan Sejarah Praaksara' },
+                { grade: 'Kelas 2', desc: 'Interaksi Sosial, Mobilitas Sosial, dan Penguatan Ekonomi Maritim' },
+                { grade: 'Kelas 3', desc: 'Interaksi Antarnegara, Perubahan Sosial Budaya, dan Perdagangan Internasional' },
               ].map((item) => (
                 <div
                   key={item.grade}
@@ -102,7 +100,7 @@ export function LandingPage() {
       <section className="py-14 max-w-6xl mx-auto px-4 w-full">
         <div className="text-center max-w-2xl mx-auto mb-10">
           <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900">
-            Dirancang Khusus untuk Guru dan Siswa SD
+            Dirancang Khusus untuk Guru dan Siswa SMP
           </h2>
           <p className="text-slate-600 mt-2">
             Aman, ramah anak, mudah diakses lewat HP, tablet, maupun komputer.
@@ -155,7 +153,7 @@ export function LandingPage() {
 
       {/* Footer */}
       <footer className="mt-auto bg-surface border-t border-slate-200 py-6 text-center text-sm text-slate-500">
-        <p>© {new Date().getFullYear()} EDUCLASS IPS — Media Pembelajaran IPS SD Kelas 1–3</p>
+        <p>© {new Date().getFullYear()} EDUCLASS IPS — Media Pembelajaran IPS SMP Kelas 1–3</p>
       </footer>
     </div>
   );

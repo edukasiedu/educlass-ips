@@ -44,7 +44,7 @@ export function TeacherLayout() {
           </div>
           <div>
             <div className="font-bold text-slate-900 leading-tight">EDUCLASS IPS</div>
-            <div className="text-xs text-slate-500">Portal Guru SD</div>
+            <div className="text-xs text-slate-500">Portal Guru SMP</div>
           </div>
         </div>
 

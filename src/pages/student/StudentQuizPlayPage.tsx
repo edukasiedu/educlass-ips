@@ -199,8 +199,9 @@ export function StudentQuizPlayPage() {
             />
           ) : (
             <div className="space-y-2.5">
-              {q.options.map((opt) => {
+              {q.options.map((opt, oi) => {
                 const selected = answers[q.id] === opt.id;
+                const letter = ['A', 'B', 'C', 'D'][oi];
                 return (
                   <button
                     key={opt.id}
@@ -216,7 +217,10 @@ export function StudentQuizPlayPage() {
                       {opt.option_image && (
                         <img src={opt.option_image} alt="Opsi" className="h-14 w-14 object-cover rounded-lg border" />
                       )}
-                      <span>{opt.option_text}</span>
+                      <span>
+                        {q.question_type === 'multiple_choice' && letter ? `${letter}. ` : ''}
+                        {opt.option_text}
+                      </span>
                     </div>
                     {selected && <CheckCircle2 className="w-5 h-5 text-primary shrink-0" />}
                   </button>
