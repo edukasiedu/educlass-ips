@@ -1,0 +1,10 @@
+project_id = "educlass-ips"
+
+[api]
+enabled = true
+port = 54321
+schemas = ["public", "storage", "graphql_public"]
+
+[auth]
+enabled = true
+enable_signup = true
