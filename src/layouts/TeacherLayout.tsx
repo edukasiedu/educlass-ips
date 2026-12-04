@@ -13,6 +13,7 @@ import {
   X,
 } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
+import { useToast } from '../contexts/ToastContext';
 
 const navItems = [
   { to: '/guru', label: 'Dashboard', icon: LayoutDashboard },
@@ -25,12 +26,24 @@ const navItems = [
 
 export function TeacherLayout() {
   const { profile, signOut } = useAuth();
+  const { confirmAction, showAlert } = useToast();
   const location = useLocation();
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
 
   const handleLogout = async () => {
+    if (
+      !(await confirmAction({
+        title: 'Keluar dari Akun',
+        message: 'Yakin ingin keluar dari aplikasi?',
+        confirmText: 'Ya, Keluar',
+        danger: true,
+      }))
+    ) {
+      return;
+    }
     await signOut();
+    showAlert('Anda berhasil keluar dari akun.', 'info');
     navigate('/');
   };
 
