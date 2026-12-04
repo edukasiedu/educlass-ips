@@ -104,12 +104,17 @@ export function TeacherLayout() {
           <div className="lg:hidden bg-surface border-b border-slate-200 px-4 py-3 space-y-1">
             {navItems.map((item) => {
               const Icon = item.icon;
+              const active = location.pathname === item.to;
               return (
                 <Link
                   key={item.to}
                   to={item.to}
                   onClick={() => setOpen(false)}
-                  className="flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-100"
+                  className={`flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition ${
+                    active
+                      ? 'bg-primary text-white shadow-sm'
+                      : 'text-slate-700 hover:bg-slate-100'
+                  }`}
                 >
                   <Icon className="w-4 h-4" />
                   {item.label}

@@ -151,18 +151,26 @@ export function StudentLayout() {
           <div className="lg:hidden bg-surface border-b border-slate-200 px-4 py-3 space-y-1">
             {navItems.map((item) => {
               const Icon = item.icon;
+              const active =
+                item.to === '/siswa'
+                  ? location.pathname === '/siswa'
+                  : location.pathname.startsWith(item.to);
               return (
                 <Link
                   key={item.to}
                   to={item.to}
                   onClick={() => setOpen(false)}
-                  className="flex items-center justify-between px-3 py-2 rounded-lg text-sm font-bold text-slate-700 hover:bg-slate-100"
+                  className={`flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-bold transition ${
+                    active
+                      ? 'bg-primary text-white shadow-sm'
+                      : 'text-slate-700 hover:bg-slate-100'
+                  }`}
                 >
                   <span className="flex items-center gap-3">
                     <Icon className="w-4 h-4" />
                     {item.label}
                   </span>
-                  {item.dot && <span className="w-2.5 h-2.5 rounded-full bg-red-500" />}
+                  {item.dot && <span className="w-2.5 h-2.5 rounded-full bg-red-500 ring-2 ring-white" />}
                 </Link>
               );
             })}
