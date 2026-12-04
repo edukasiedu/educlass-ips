@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { Award, BookOpen, CheckCircle2, ClipboardCheck, Globe2, GraduationCap, Sparkles, Users } from 'lucide-react';
+import { IpsAnimatedCharacter } from '../../components/common/IpsAnimatedCharacter';
 
 export function LandingPage() {
   return (
@@ -64,7 +65,9 @@ export function LandingPage() {
             </div>
           </div>
 
-          <div className="bg-surface rounded-3xl p-6 sm:p-8 shadow-lg border border-slate-100 space-y-5">
+          <div className="space-y-5">
+            <IpsAnimatedCharacter />
+            <div className="bg-surface rounded-3xl p-6 shadow-lg border border-slate-100 space-y-4">
             <div className="flex items-center gap-3">
               <div className="w-12 h-12 rounded-2xl bg-blue-100 text-primary flex items-center justify-center">
                 <GraduationCap className="w-7 h-7" />
@@ -91,6 +94,7 @@ export function LandingPage() {
                   </div>
                 </div>
               ))}
+            </div>
             </div>
           </div>
         </div>
