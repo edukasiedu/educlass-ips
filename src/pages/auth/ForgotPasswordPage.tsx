@@ -11,7 +11,9 @@ export function ForgotPasswordPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
-    const { error: resetErr } = await supabase.auth.resetPasswordForEmail(email.trim());
+    const { error: resetErr } = await supabase.auth.resetPasswordForEmail(email.trim(), {
+      redirectTo: window.location.origin + window.location.pathname,
+    });
     if (resetErr) {
       setError('Gagal mengirim email reset kata sandi. Coba beberapa saat lagi.');
       return;

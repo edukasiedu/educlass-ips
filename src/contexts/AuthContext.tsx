@@ -75,6 +75,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
     const { data: listener } = supabase.auth.onAuthStateChange((event, nextSession) => {
       if (!mounted) return;
+      if (event === 'PASSWORD_RECOVERY') {
+        window.location.hash = '#/reset-password';
+      }
       const nextUid = nextSession?.user?.id ?? null;
       const prevUid = currentUserIdRef.current;
 
