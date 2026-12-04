@@ -60,7 +60,7 @@ export function TeacherQuizzesPage() {
   const [gradingQuiz, setGradingQuiz] = useState<Quiz | null>(null);
   const [attempts, setAttempts] = useState<any[]>([]);
   const [selectedAttempt, setSelectedAttempt] = useState<any | null>(null);
-  const [essayScores, setEssayScores] = useState<Record<string, number>>({});
+  const [essayScores, setEssayScores] = useState<Record<string, string>>({});
 
   const loadAll = async () => {
     if (!user) return;
@@ -234,9 +234,13 @@ export function TeacherQuizzesPage() {
   const handleSaveEssayGrades = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedAttempt) return;
+    const numericScores: Record<string, number> = {};
+    for (const [k, v] of Object.entries(essayScores)) {
+      numericScores[k] = Number(v || 0);
+    }
     const { data: newScore, error } = await supabase.rpc('grade_essay_answers', {
       p_attempt_id: selectedAttempt.id,
-      p_scores: essayScores,
+      p_scores: numericScores,
     });
     if (error) {
       showAlert('Gagal menyimpan nilai uraian.', 'error');
@@ -639,10 +643,10 @@ export function TeacherQuizzesPage() {
                         <button
                           onClick={() => {
                             setSelectedAttempt(a);
-                            const init: Record<string, number> = {};
+                            const init: Record<string, string> = {};
                             for (const ans of a.quiz_answers || []) {
                               if (ans.quiz_questions?.question_type === 'short_answer') {
-                                init[ans.question_id] = Number(ans.earned_points || 0);
+                                init[ans.question_id] = String(ans.earned_points ?? 0);
                               }
                             }
                             setEssayScores(init);
@@ -669,18 +673,44 @@ export function TeacherQuizzesPage() {
                       <div className="text-sm text-slate-800 bg-slate-50 p-2 rounded whitespace-pre-line">
                         {ans.answer?.text || '(Tidak dijawab)'}
                       </div>
-                      <div className="flex items-center gap-2 text-xs">
-                        <span>Nilai Poin (Maks {ans.quiz_questions?.points}):</span>
-                        <input
-                          type="number"
-                          min={0}
-                          max={ans.quiz_questions?.points}
-                          value={essayScores[ans.question_id] ?? 0}
-                          onChange={(e) =>
-                            setEssayScores((prev) => ({ ...prev, [ans.question_id]: Number(e.target.value) }))
-                          }
-                          className="w-20 px-2 py-1 border rounded font-bold"
-                        />
+                      <div className="flex flex-wrap items-center gap-2 text-xs">
+                        <span className="font-semibold text-slate-600">Nilai Poin (Maks {ans.quiz_questions?.points}):</span>
+                        <div className="inline-flex items-center gap-1">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const cur = Number(essayScores[ans.question_id] || 0);
+                              setEssayScores((prev) => ({ ...prev, [ans.question_id]: String(Math.max(0, cur - 1)) }));
+                            }}
+                            className="w-8 h-8 rounded-lg border border-slate-300 bg-slate-50 font-bold text-base hover:bg-slate-100"
+                          >
+                            -
+                          </button>
+                          <input
+                            type="text"
+                            inputMode="numeric"
+                            value={essayScores[ans.question_id] ?? ''}
+                            onChange={(e) => {
+                              const raw = e.target.value.replace(/[^0-9.]/g, '');
+                              const maxPts = Number(ans.quiz_questions?.points || 100);
+                              if (raw !== '' && Number(raw) > maxPts) return;
+                              setEssayScores((prev) => ({ ...prev, [ans.question_id]: raw }));
+                            }}
+                            placeholder="0"
+                            className="w-16 h-8 px-2 border border-slate-300 rounded-lg font-bold text-center text-sm"
+                          />
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const cur = Number(essayScores[ans.question_id] || 0);
+                              const maxPts = Number(ans.quiz_questions?.points || 100);
+                              setEssayScores((prev) => ({ ...prev, [ans.question_id]: String(Math.min(maxPts, cur + 1)) }));
+                            }}
+                            className="w-8 h-8 rounded-lg border border-slate-300 bg-slate-50 font-bold text-base hover:bg-slate-100"
+                          >
+                            +
+                          </button>
+                        </div>
                       </div>
                     </div>
                   ))}
