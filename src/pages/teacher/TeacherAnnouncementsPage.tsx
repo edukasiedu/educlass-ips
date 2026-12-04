@@ -131,8 +131,8 @@ export function TeacherAnnouncementsPage() {
           {list.map((a) => (
             <div key={a.id} className="bg-surface p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between gap-4">
               <div className="space-y-2.5">
-                <div className="flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
                     <span className={`px-2.5 py-0.5 rounded-full text-xs font-bold uppercase ${badgeStyle(a.category)}`}>
                       {a.category || 'info'}
                     </span>

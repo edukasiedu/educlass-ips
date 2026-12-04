@@ -347,19 +347,19 @@ export function TeacherMaterialsPage() {
             const chSubs = subchapters.filter((s) => s.chapter_id === ch.id);
             return (
               <div key={ch.id} className="bg-surface rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
-                <div className="px-5 py-4 flex items-center justify-between bg-slate-50/70 gap-2">
+                <div className="px-4 sm:px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between bg-slate-50/70 gap-3">
                   <button
                     type="button"
                     onClick={() => setOpenChapterIds((prev) => ({ ...prev, [ch.id]: !prev[ch.id] }))}
-                    className="flex items-center gap-2.5 text-left font-bold text-slate-900 flex-1"
+                    className="flex items-start sm:items-center gap-2.5 text-left font-bold text-slate-900 min-w-0 flex-1"
                   >
-                    {isOpen ? <ChevronDown className="w-5 h-5 text-primary" /> : <ChevronRight className="w-5 h-5 text-slate-400" />}
-                    <span>{ch.title}</span>
-                    <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-blue-100 text-primary">
+                    {isOpen ? <ChevronDown className="w-5 h-5 text-primary shrink-0 mt-0.5 sm:mt-0" /> : <ChevronRight className="w-5 h-5 text-slate-400 shrink-0 mt-0.5 sm:mt-0" />}
+                    <span className="break-words">{ch.title}</span>
+                    <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-blue-100 text-primary shrink-0">
                       {chSubs.length} Subbab
                     </span>
                   </button>
-                  <div className="flex items-center gap-1.5">
+                  <div className="flex flex-wrap items-center gap-2 shrink-0">
                     <button
                       type="button"
                       onClick={() => {
@@ -401,9 +401,9 @@ export function TeacherMaterialsPage() {
                         const subMats = materials.filter((m) => m.subchapter_id === sub.id);
                         return (
                           <div key={sub.id} className="p-4 rounded-xl border border-slate-200 bg-slate-50/50 space-y-3">
-                            <div className="flex items-center justify-between gap-2">
-                              <div className="font-bold text-slate-800">{sub.title}</div>
-                              <div className="flex items-center gap-1.5">
+                            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                              <div className="font-bold text-slate-800 break-words">{sub.title}</div>
+                              <div className="flex flex-wrap items-center gap-2 shrink-0">
                                 <button
                                   type="button"
                                   onClick={() => openMaterialAdd(ch.id, sub.id, `${ch.title} — ${sub.title}`)}
