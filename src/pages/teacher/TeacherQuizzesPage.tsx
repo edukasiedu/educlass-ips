@@ -280,7 +280,7 @@ export function TeacherQuizzesPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold text-slate-900">Kuis & Evaluasi</h1>
           <p className="text-sm text-slate-500">KKM 75 • Maksimal 3x percobaan (remidi otomatis 75 di percobaan ke-3)</p>
@@ -352,7 +352,7 @@ export function TeacherQuizzesPage() {
       {showCreateModal && (
         <div className="fixed inset-0 bg-slate-900/50 z-50 flex items-center justify-center p-4 overflow-y-auto">
           <form onSubmit={handleCreateQuiz} className="bg-surface rounded-2xl max-w-3xl w-full p-6 space-y-4 shadow-xl my-8 max-h-[90vh] overflow-y-auto">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <h2 className="font-bold text-lg text-slate-900">Buat Kuis Baru</h2>
               <button type="button" onClick={() => setShowCreateModal(false)}><X className="w-5 h-5 text-slate-400" /></button>
             </div>
@@ -381,31 +381,37 @@ export function TeacherQuizzesPage() {
             </div>
 
             <div className="grid sm:grid-cols-3 gap-3">
-              <input
-                type="text"
-                required
-                value={title}
-                onChange={(e) => setTitle(e.target.value)}
-                placeholder="Judul Kuis"
-                className="sm:col-span-2 px-3.5 py-2 rounded-xl border border-slate-300 text-sm"
-              />
-              <input
-                type="number"
-                min={5}
-                max={120}
-                value={duration}
-                onChange={(e) => setDuration(Number(e.target.value))}
-                placeholder="Durasi (menit)"
-                className="px-3.5 py-2 rounded-xl border border-slate-300 text-sm"
-              />
+              <div className="sm:col-span-2">
+                <label className="block text-xs font-semibold text-slate-600 mb-1">Judul Kuis</label>
+                <input
+                  type="text"
+                  required
+                  value={title}
+                  onChange={(e) => setTitle(e.target.value)}
+                  placeholder="Contoh: Kuis Bab 1"
+                  className="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-slate-600 mb-1">Durasi Pengerjaan (Menit)</label>
+                <input
+                  type="number"
+                  min={5}
+                  max={180}
+                  value={duration}
+                  onChange={(e) => setDuration(Number(e.target.value))}
+                  placeholder="15"
+                  className="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm"
+                />
+              </div>
             </div>
 
             <div className="space-y-4">
               {questions.map((q, qi) => (
                 <div key={qi} className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                     <span className="font-bold text-sm text-slate-800">Soal {qi + 1}</span>
-                    <div className="flex items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
                       <select
                         value={q.question_type}
                         onChange={(e) => handleTypeChange(qi, e.target.value as QType)}
@@ -471,11 +477,12 @@ export function TeacherQuizzesPage() {
                   {q.question_type !== 'short_answer' && (
                     <div className="space-y-2 pt-1">
                       {q.options.map((opt, oi) => (
-                        <div key={oi} className="flex flex-wrap items-center gap-2">
+                        <div key={oi} className="flex items-center gap-2 w-full">
                           <input
                             type="radio"
                             name={`correct-${qi}`}
                             checked={opt.is_correct}
+                            className="shrink-0"
                             onChange={() => {
                               const copy = [...questions];
                               copy[qi].options = copy[qi].options.map((o, idx) => ({ ...o, is_correct: idx === oi }));
@@ -483,7 +490,7 @@ export function TeacherQuizzesPage() {
                             }}
                           />
                           {q.question_type === 'multiple_choice' && (
-                            <span className="w-6 text-xs font-extrabold text-slate-600">
+                            <span className="w-5 text-xs font-extrabold text-slate-600 shrink-0">
                               {['A', 'B', 'C', 'D'][oi] || oi + 1}.
                             </span>
                           )}
@@ -498,7 +505,7 @@ export function TeacherQuizzesPage() {
                               setQuestions(copy);
                             }}
                             placeholder={q.question_type === 'multiple_choice' ? `Pilihan ${['A', 'B', 'C', 'D'][oi] || oi + 1}` : `Opsi ${oi + 1}`}
-                            className="flex-1 px-3 py-1.5 rounded-lg border border-slate-300 text-sm"
+                            className="flex-1 min-w-0 px-3 py-1.5 rounded-lg border border-slate-300 text-sm"
                           />
                           {q.question_type === 'multiple_choice' && (
                             <label className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 text-xs cursor-pointer">
@@ -552,7 +559,7 @@ export function TeacherQuizzesPage() {
       {editingQuiz && (
         <div className="fixed inset-0 bg-slate-900/50 z-50 flex items-center justify-center p-4">
           <form onSubmit={handleEditQuizSave} className="bg-surface rounded-2xl max-w-md w-full p-6 space-y-4 shadow-xl">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <h3 className="font-bold text-lg text-slate-900">Edit Kuis</h3>
               <button type="button" onClick={() => setEditingQuiz(null)}><X className="w-5 h-5 text-slate-400" /></button>
             </div>
@@ -602,7 +609,7 @@ export function TeacherQuizzesPage() {
       {gradingQuiz && (
         <div className="fixed inset-0 bg-slate-900/50 z-50 flex items-center justify-center p-4 overflow-y-auto">
           <div className="bg-surface rounded-2xl max-w-2xl w-full p-6 space-y-4 shadow-xl my-8 max-h-[90vh] overflow-y-auto">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <h2 className="font-bold text-lg text-slate-900">Hasil & Penilaian: {gradingQuiz.title}</h2>
               <button type="button" onClick={() => setGradingQuiz(null)}><X className="w-5 h-5 text-slate-400" /></button>
             </div>
