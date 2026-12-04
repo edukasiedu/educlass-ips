@@ -48,9 +48,13 @@ export function LoginPage() {
       return;
     }
 
-    await refreshProfile();
+    const loadedProfile = await refreshProfile(data.user.id);
     setLoading(false);
-    navigate(role === 'teacher' ? '/guru' : '/siswa');
+    if (!loadedProfile) {
+      setError('Profil akun tidak ditemukan di database.');
+      return;
+    }
+    navigate(loadedProfile.role === 'teacher' ? '/guru' : '/siswa');
   };
 
   return (

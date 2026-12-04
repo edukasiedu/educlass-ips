@@ -8,7 +8,7 @@ interface AuthContextValue {
   user: User | null;
   profile: Profile | null;
   loading: boolean;
-  refreshProfile: () => Promise<void>;
+  refreshProfile: (explicitUserId?: string) => Promise<Profile | null>;
   signOut: () => Promise<void>;
 }
 
@@ -20,23 +20,35 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [profile, setProfile] = useState<Profile | null>(null);
   const [loading, setLoading] = useState(true);
 
-  const fetchProfile = async (userId: string) => {
+  const fetchProfile = async (userId: string): Promise<Profile | null> => {
     const { data, error } = await supabase
       .from('profiles')
       .select('*')
       .eq('id', userId)
-      .single();
+      .maybeSingle();
     if (!error && data) {
-      setProfile(data as Profile);
-    } else {
-      setProfile(null);
+      const prof = data as Profile;
+      setProfile(prof);
+      return prof;
     }
+    setProfile(null);
+    return null;
   };
 
-  const refreshProfile = async () => {
-    if (user?.id) {
-      await fetchProfile(user.id);
+  const refreshProfile = async (explicitUserId?: string): Promise<Profile | null> => {
+    let targetId = explicitUserId || user?.id;
+    if (!targetId) {
+      const { data } = await supabase.auth.getSession();
+      targetId = data.session?.user?.id;
+      if (data.session) {
+        setSession(data.session);
+        setUser(data.session.user);
+      }
     }
+    if (targetId) {
+      return await fetchProfile(targetId);
+    }
+    return null;
   };
 
   useEffect(() => {
@@ -58,9 +70,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       setSession(nextSession);
       setUser(nextSession?.user ?? null);
       if (nextSession?.user) {
-        fetchProfile(nextSession.user.id);
+        setLoading(true);
+        fetchProfile(nextSession.user.id).finally(() => {
+          if (mounted) setLoading(false);
+        });
       } else {
         setProfile(null);
+        setLoading(false);
       }
     });
 
