@@ -17,7 +17,7 @@ import { supabase } from '../lib/supabase';
 
 export function StudentLayout() {
   const { user, profile, signOut } = useAuth();
-  const { confirmAction } = useToast();
+  const { confirmAction, showAlert } = useToast();
   const location = useLocation();
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
@@ -64,6 +64,7 @@ export function StudentLayout() {
   const handleLogout = async () => {
     if (!(await confirmAction({ title: 'Keluar dari Akun', message: 'Yakin ingin keluar dari aplikasi?', confirmText: 'Ya, Keluar', danger: true }))) return;
     await signOut();
+    showAlert('Anda berhasil keluar dari akun.', 'info');
     navigate('/');
   };
 
