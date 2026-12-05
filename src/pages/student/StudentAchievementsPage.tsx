@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Award, BookOpen, CheckCircle2, Star } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
 import { useAuth } from '../../contexts/AuthContext';
-import { BadgeDefinition, Chapter, LearningMaterial, Subchapter } from '../../types';
+import { BadgeDefinition, Chapter, LearningMaterial, Quiz, Subchapter } from '../../types';
 
 export function StudentAchievementsPage() {
   const { user } = useAuth();
@@ -10,7 +10,9 @@ export function StudentAchievementsPage() {
   const [chapters, setChapters] = useState<Chapter[]>([]);
   const [subchapters, setSubchapters] = useState<Subchapter[]>([]);
   const [materials, setMaterials] = useState<LearningMaterial[]>([]);
-  const [completedIds, setCompletedIds] = useState<Set<string>>(new Set());
+  const [quizzes, setQuizzes] = useState<Quiz[]>([]);
+  const [completedMatIds, setCompletedMatIds] = useState<Set<string>>(new Set());
+  const [quizBestScores, setQuizBestScores] = useState<Record<string, number>>({});
   const [badges, setBadges] = useState<BadgeDefinition[]>([]);
   const [earnedIds, setEarnedIds] = useState<Set<string>>(new Set());
 
@@ -24,26 +26,39 @@ export function StudentAchievementsPage() {
         .eq('status', 'active')
         .maybeSingle();
 
-      const [ptsRes, allBdg, myBdg, progRes] = await Promise.all([
+      const [ptsRes, allBdg, myBdg, progRes, attRes] = await Promise.all([
         supabase.from('student_points').select('points').eq('student_id', user.id),
         supabase.from('badge_definitions').select('*').eq('is_active', true),
         supabase.from('student_badges').select('badge_id').eq('student_id', user.id),
         supabase.from('material_progress').select('material_id').eq('student_id', user.id).eq('status', 'completed'),
+        supabase.from('quiz_attempts').select('quiz_id, score, status').eq('student_id', user.id).in('status', ['submitted', 'graded']),
       ]);
 
-      setTotalPoints((ptsRes.data || []).reduce((acc, r) => acc + (r.points || 0), 0));
+      const ptsSum = (ptsRes.data || []).reduce((acc, r) => acc + (r.points || 0), 0);
+      setTotalPoints(ptsSum);
       setBadges((allBdg.data as BadgeDefinition[]) || []);
       setEarnedIds(new Set((myBdg.data || []).map((b) => b.badge_id)));
-      setCompletedIds(new Set((progRes.data || []).map((p) => p.material_id)));
+      setCompletedMatIds(new Set((progRes.data || []).map((p) => p.material_id)));
+
+      const bestMap: Record<string, number> = {};
+      for (const a of attRes.data || []) {
+        const cur = bestMap[a.quiz_id] ?? -1;
+        const sc = a.status === 'graded' ? Number(a.score ?? 0) : 0;
+        bestMap[a.quiz_id] = Math.max(cur, sc);
+      }
+      setQuizBestScores(bestMap);
 
       if (member?.class_id) {
-        const [chRes, matRes] = await Promise.all([
+        const [chRes, matRes, qRes] = await Promise.all([
           supabase.from('chapters').select('*').eq('class_id', member.class_id).order('order_number'),
           supabase.from('learning_materials').select('*').eq('class_id', member.class_id).eq('status', 'published'),
+          supabase.from('quizzes').select('*').eq('class_id', member.class_id).eq('status', 'published'),
         ]);
         const chList = (chRes.data as Chapter[]) || [];
         setChapters(chList);
         setMaterials((matRes.data as LearningMaterial[]) || []);
+        setQuizzes((qRes.data as Quiz[]) || []);
+
         if (chList.length > 0) {
           const { data: subData } = await supabase
             .from('subchapters')
@@ -56,13 +71,28 @@ export function StudentAchievementsPage() {
     })();
   }, [user?.id]);
 
+  const calcQuizPoints = (quizList: Quiz[]) => {
+    let pts = 0;
+    let doneCount = 0;
+    for (const q of quizList) {
+      if (q.id in quizBestScores) {
+        doneCount += 1;
+        pts += 10; // selesai kuis
+        if (quizBestScores[q.id] >= 80) {
+          pts += 20; // bonus nilai >= 80
+        }
+      }
+    }
+    return { pts, doneCount };
+  };
+
   return (
     <div className="space-y-6">
       <div className="bg-gradient-to-r from-amber-400 to-yellow-500 rounded-3xl p-6 text-slate-900 flex items-center justify-between shadow-sm">
         <div>
           <h1 className="text-2xl font-extrabold">Pencapaian Belajarku</h1>
           <p className="text-sm font-semibold text-amber-950">
-            Rincian poin per Bab & Subbab serta koleksi lencana belajarmu!
+            Rincian poin otomatis per Bab & Subbab (Materi + Kuis) serta koleksi lencanamu!
           </p>
         </div>
         <div className="bg-white/85 rounded-2xl px-5 py-3 text-center">
@@ -72,7 +102,7 @@ export function StudentAchievementsPage() {
         </div>
       </div>
 
-      {/* Poin Per Bab & Subbab */}
+      {/* Poin Per Bab & Subbab (Materi + Kuis) */}
       <div className="space-y-3">
         <h2 className="text-lg font-extrabold text-slate-900 flex items-center gap-2">
           <BookOpen className="w-5 h-5 text-primary" /> Poin Berdasarkan Bab & Subbab
@@ -85,21 +115,24 @@ export function StudentAchievementsPage() {
           <div className="space-y-3">
             {chapters.map((ch) => {
               const chMats = materials.filter((m) => m.chapter_id === ch.id);
-              const chDone = chMats.filter((m) => completedIds.has(m.id)).length;
-              const chPoints = chDone * 10 + (chMats.length > 0 && chDone === chMats.length ? 30 : 0);
+              const chDone = chMats.filter((m) => completedMatIds.has(m.id)).length;
+              const chQuizzes = quizzes.filter((q) => q.chapter_id === ch.id);
+              const chQuizStats = calcQuizPoints(chQuizzes);
+              const chMatPoints = chDone * 10 + (chMats.length > 0 && chDone === chMats.length ? 30 : 0);
+              const chTotalPoints = chMatPoints + chQuizStats.pts;
               const chSubs = subchapters.filter((s) => s.chapter_id === ch.id);
 
               return (
                 <div key={ch.id} className="bg-surface p-5 rounded-2xl border border-slate-200 space-y-3">
-                  <div className="flex items-center justify-between">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
                     <div>
                       <h3 className="font-extrabold text-slate-900">{ch.title}</h3>
                       <p className="text-xs text-slate-500">
-                        {chDone}/{chMats.length} materi selesai
+                        {chDone}/{chMats.length} materi selesai • {chQuizStats.doneCount}/{chQuizzes.length} kuis dikerjakan
                       </p>
                     </div>
                     <span className="px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-extrabold">
-                      {chPoints} Poin
+                      {chTotalPoints} Poin
                     </span>
                   </div>
 
@@ -107,19 +140,29 @@ export function StudentAchievementsPage() {
                     <div className="grid sm:grid-cols-2 gap-2 pt-2 border-t border-slate-100">
                       {chSubs.map((sub) => {
                         const subMats = materials.filter((m) => m.subchapter_id === sub.id);
-                        const subDone = subMats.filter((m) => completedIds.has(m.id)).length;
-                        const subPts = subDone * 10;
+                        const subDone = subMats.filter((m) => completedMatIds.has(m.id)).length;
+                        const subQuizzes = quizzes.filter((q) => q.subchapter_id === sub.id);
+                        const subQuizStats = calcQuizPoints(subQuizzes);
+                        const subPts = subDone * 10 + subQuizStats.pts;
+                        const allDone =
+                          (subMats.length > 0 || subQuizzes.length > 0) &&
+                          subDone === subMats.length &&
+                          subQuizStats.doneCount === subQuizzes.length;
+
                         return (
-                          <div key={sub.id} className="p-3 rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-between">
-                            <div className="flex items-center gap-2">
+                          <div key={sub.id} className="p-3 rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-between gap-2">
+                            <div className="flex items-start gap-2 min-w-0">
                               <CheckCircle2
-                                className={`w-4 h-4 shrink-0 ${
-                                  subMats.length > 0 && subDone === subMats.length ? 'text-success' : 'text-slate-300'
-                                }`}
+                                className={`w-4 h-4 shrink-0 mt-0.5 ${allDone ? 'text-success' : 'text-slate-300'}`}
                               />
-                              <span className="text-xs font-bold text-slate-700">{sub.title}</span>
+                              <div className="min-w-0">
+                                <div className="text-xs font-bold text-slate-700 truncate">{sub.title}</div>
+                                <div className="text-[11px] text-slate-400">
+                                  {subDone}/{subMats.length} materi • {subQuizStats.doneCount}/{subQuizzes.length} kuis
+                                </div>
+                              </div>
                             </div>
-                            <span className="text-xs font-extrabold text-primary">{subPts} Poin</span>
+                            <span className="text-xs font-extrabold text-primary shrink-0">{subPts} Poin</span>
                           </div>
                         );
                       })}
@@ -137,7 +180,11 @@ export function StudentAchievementsPage() {
         <h2 className="text-lg font-extrabold text-slate-900">Koleksi Badge</h2>
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {badges.map((b) => {
-            const earned = earnedIds.has(b.id);
+            const hasHighQuiz = Object.values(quizBestScores).some((s) => s >= 80);
+            const earned =
+              earnedIds.has(b.id) ||
+              (b.badge_name === 'Pintar Menjawab' && hasHighQuiz) ||
+              (b.badge_name === 'Bintang Kelas' && totalPoints >= 100);
             return (
               <div
                 key={b.id}
