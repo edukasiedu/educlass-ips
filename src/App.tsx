@@ -3,6 +3,7 @@ import { HashRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AuthProvider } from './contexts/AuthContext';
 import { ToastProvider } from './contexts/ToastContext';
 import { ProtectedRoute } from './components/common/ProtectedRoute';
+import { HelpChatbot } from './components/common/HelpChatbot';
 import { TeacherLayout } from './layouts/TeacherLayout';
 import { StudentLayout } from './layouts/StudentLayout';
 
@@ -10,6 +11,7 @@ import { LandingPage } from './pages/public/LandingPage';
 import { LoginPage } from './pages/auth/LoginPage';
 import { RegisterStudentPage } from './pages/auth/RegisterStudentPage';
 import { ForgotPasswordPage } from './pages/auth/ForgotPasswordPage';
+import { ResetPasswordPage } from './pages/auth/ResetPasswordPage';
 
 import { TeacherDashboard } from './pages/teacher/TeacherDashboard';
 import { TeacherClassesPage } from './pages/teacher/TeacherClassesPage';
@@ -36,6 +38,7 @@ export default function App() {
             <Route path="/login" element={<LoginPage />} />
             <Route path="/daftar" element={<RegisterStudentPage />} />
             <Route path="/lupa-password" element={<ForgotPasswordPage />} />
+            <Route path="/reset-password" element={<ResetPasswordPage />} />
 
             <Route
               path="/guru"
@@ -72,6 +75,7 @@ export default function App() {
 
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
+          <HelpChatbot />
         </HashRouter>
       </AuthProvider>
     </ToastProvider>
