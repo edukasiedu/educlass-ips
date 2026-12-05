@@ -62,12 +62,12 @@ export function StudentMaterialsPage() {
                 className="bg-surface p-5 rounded-2xl border border-slate-200 hover:border-primary hover:shadow-md transition flex flex-col justify-between gap-4"
               >
                 <div className="space-y-2">
-                  <div className="flex items-center justify-between">
-                    <span className="px-2.5 py-1 rounded-full bg-blue-50 text-primary text-xs font-extrabold">
+                  <div className="flex items-start justify-between gap-2">
+                    <span className="px-2.5 py-1 rounded-xl bg-blue-50 text-primary text-xs font-extrabold leading-snug">
                       {m.topic}
                     </span>
                     {done && (
-                      <span className="inline-flex items-center gap-1 text-xs font-extrabold text-success">
+                      <span className="inline-flex items-center gap-1 text-xs font-extrabold text-success shrink-0 pt-0.5">
                         <CheckCircle2 className="w-4 h-4" /> Selesai
                       </span>
                     )}

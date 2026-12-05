@@ -76,14 +76,14 @@ export function StudentMaterialDetailPage() {
   const embedUrl = material.video_url ? getEmbedVideoUrl(material.video_url) : null;
 
   return (
-    <div className="max-w-3xl mx-auto space-y-6">
+    <div className="max-w-3xl mx-auto space-y-6 pb-16 sm:pb-6">
       <Link to="/siswa/materi" className="inline-flex items-center gap-1.5 text-sm font-bold text-primary hover:underline">
         <ArrowLeft className="w-4 h-4" /> Kembali ke Daftar Materi
       </Link>
 
       <article className="bg-surface rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-6">
         <div className="space-y-2">
-          <span className="px-3 py-1 rounded-full bg-blue-50 text-primary text-xs font-extrabold">
+          <span className="inline-block px-3 py-1.5 rounded-xl bg-blue-50 text-primary text-xs font-extrabold leading-snug">
             {material.topic}
           </span>
           <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900">{material.title}</h1>
@@ -92,7 +92,7 @@ export function StudentMaterialDetailPage() {
         {material.objectives && material.objectives.length > 0 && (
           <div className="p-4 rounded-2xl bg-sky-50 border border-sky-100 space-y-2">
             <h2 className="font-extrabold text-sm text-sky-900">Tujuan Pembelajaran:</h2>
-            <ul className="list-disc list-inside text-sm text-sky-800 space-y-1">
+            <ul className="space-y-1.5 text-sm text-sky-800">
               {material.objectives.map((obj, idx) => (
                 <li key={idx}>{obj}</li>
               ))}
@@ -105,15 +105,15 @@ export function StudentMaterialDetailPage() {
         </div>
 
         {material.pdf_url && (
-          <div className="p-4 rounded-2xl bg-blue-50 border border-blue-200 flex items-center justify-between gap-3">
-            <div>
+          <div className="p-4 rounded-2xl bg-blue-50 border border-blue-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="space-y-0.5">
               <div className="font-extrabold text-sm text-blue-900">Buku / Modul Materi (PDF)</div>
               <div className="text-xs text-blue-700">Baca materi dalam tampilan buku interaktif (Flipbook)</div>
             </div>
             <button
               type="button"
               onClick={() => setShowFlipbook(true)}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-primary text-white text-sm font-extrabold hover:bg-blue-700 shrink-0"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-primary text-white text-sm font-extrabold hover:bg-blue-700 shrink-0"
             >
               <BookOpen className="w-4 h-4" /> Buka Flipbook
             </button>
@@ -121,15 +121,15 @@ export function StudentMaterialDetailPage() {
         )}
 
         {material.video_url && (
-          <div className="p-4 rounded-2xl bg-amber-50 border border-amber-200 flex items-center justify-between gap-3">
-            <div>
+          <div className="p-4 rounded-2xl bg-amber-50 border border-amber-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="space-y-0.5">
               <div className="font-extrabold text-sm text-amber-900">Video Pembelajaran</div>
               <div className="text-xs text-amber-700">Tonton video materi langsung di pop-up pemutar</div>
             </div>
             <button
               type="button"
               onClick={() => setShowVideoModal(true)}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-amber-500 text-white text-sm font-extrabold hover:bg-amber-600 shrink-0"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-amber-500 text-white text-sm font-extrabold hover:bg-amber-600 shrink-0"
             >
               <PlayCircle className="w-4 h-4" /> Tonton Video
             </button>
