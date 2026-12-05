@@ -3,6 +3,7 @@ import { HashRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AuthProvider } from './contexts/AuthContext';
 import { ToastProvider } from './contexts/ToastContext';
 import { ProtectedRoute } from './components/common/ProtectedRoute';
+import { HelpChatbot } from './components/common/HelpChatbot';
 import { TeacherLayout } from './layouts/TeacherLayout';
 import { StudentLayout } from './layouts/StudentLayout';
 
@@ -74,6 +75,7 @@ export default function App() {
 
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
+          <HelpChatbot />
         </HashRouter>
       </AuthProvider>
     </ToastProvider>
