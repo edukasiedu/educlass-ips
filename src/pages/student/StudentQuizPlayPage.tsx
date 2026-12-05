@@ -7,7 +7,6 @@ import {
   ChevronRight,
   Flag,
   Hourglass,
-  LayoutGrid,
   Send,
   X,
 } from 'lucide-react';
@@ -255,30 +254,13 @@ export function StudentQuizPlayPage() {
         studentName={profile?.full_name || 'Peserta'}
         isOnline={isOnline}
         secondsLeft={secondsLeft}
+        answeredCount={answeredCount}
+        totalQuestions={questions.length}
+        onOpenDrawer={() => setShowDrawer(true)}
         onExitClick={handleExitExam}
       />
 
       <main className="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-5 sm:py-6">
-        {/* Tombol buka Drawer Navigasi Soal pada Tablet & Smartphone */}
-        <div className="lg:hidden mb-4 flex items-center justify-between gap-2">
-          <button
-            type="button"
-            onClick={() => setShowDrawer(true)}
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-sm font-bold text-slate-800 shadow-2xs"
-          >
-            <LayoutGrid className="w-4 h-4 text-primary" />
-            Daftar Soal ({answeredCount}/{questions.length})
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setShowFinishModal(true)}
-            className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-primary text-white text-sm font-bold shadow-2xs"
-          >
-            <Send className="w-4 h-4" /> Selesai
-          </button>
-        </div>
-
         <div className="grid lg:grid-cols-12 gap-6 items-start">
           {/* Kolom Utama: Area Soal */}
           <div className="lg:col-span-8 bg-white rounded-2xl border border-slate-200 shadow-xs p-5 sm:p-7 space-y-6">
@@ -354,13 +336,13 @@ export function StudentQuizPlayPage() {
               </div>
             )}
 
-            {/* Tombol Navigasi Bawah (Ramah Sentuhan) */}
-            <div className="pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2.5">
+            {/* Tombol Navigasi Bawah (Rapi di HP & Desktop) */}
+            <div className="pt-4 border-t border-slate-100 grid grid-cols-2 sm:flex sm:items-center sm:justify-between gap-2.5">
               <button
                 type="button"
                 disabled={currentIdx === 0}
                 onClick={() => setCurrentIdx((i) => Math.max(0, i - 1))}
-                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-40"
+                className="order-1 inline-flex items-center justify-center gap-1.5 px-4 py-3 sm:py-2.5 rounded-xl border border-slate-300 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-40"
               >
                 <ChevronLeft className="w-4 h-4" /> Sebelumnya
               </button>
@@ -368,21 +350,21 @@ export function StudentQuizPlayPage() {
               <button
                 type="button"
                 onClick={() => toggleFlag(q.id)}
-                className={`inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl border text-sm font-semibold transition ${
+                className={`order-3 sm:order-2 col-span-2 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl border text-sm font-semibold transition ${
                   isFlagged
                     ? 'bg-amber-100 border-amber-300 text-amber-800'
                     : 'border-slate-300 text-slate-700 hover:bg-slate-50'
                 }`}
               >
                 <Flag className="w-4 h-4" />
-                {isFlagged ? 'Ditandai' : 'Tandai Tinjau'}
+                {isFlagged ? 'Ditandai untuk Ditinjau' : 'Tandai Tinjau'}
               </button>
 
               {currentIdx < questions.length - 1 ? (
                 <button
                   type="button"
                   onClick={() => setCurrentIdx((i) => Math.min(questions.length - 1, i + 1))}
-                  className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-primary text-white text-sm font-bold hover:bg-blue-700"
+                  className="order-2 sm:order-3 inline-flex items-center justify-center gap-1.5 px-4 py-3 sm:py-2.5 rounded-xl bg-primary text-white text-sm font-bold hover:bg-blue-700"
                 >
                   Berikutnya <ChevronRight className="w-4 h-4" />
                 </button>
@@ -390,9 +372,9 @@ export function StudentQuizPlayPage() {
                 <button
                   type="button"
                   onClick={() => setShowFinishModal(true)}
-                  className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-emerald-600 text-white text-sm font-bold hover:bg-emerald-700"
+                  className="order-2 sm:order-3 inline-flex items-center justify-center gap-1.5 px-4 py-3 sm:py-2.5 rounded-xl bg-emerald-600 text-white text-sm font-bold hover:bg-emerald-700"
                 >
-                  <Send className="w-4 h-4" /> Selesaikan Ujian
+                  <Send className="w-4 h-4" /> Selesaikan
                 </button>
               )}
             </div>

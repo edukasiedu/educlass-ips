@@ -1,5 +1,5 @@
 import React from 'react';
-import { AlertTriangle, Clock, GraduationCap, LogOut, Wifi, WifiOff } from 'lucide-react';
+import { AlertTriangle, Clock, GraduationCap, LayoutGrid, LogOut, Wifi, WifiOff } from 'lucide-react';
 
 interface CbtHeaderProps {
   quizTitle: string;
@@ -7,6 +7,9 @@ interface CbtHeaderProps {
   studentName: string;
   isOnline: boolean;
   secondsLeft: number;
+  answeredCount: number;
+  totalQuestions: number;
+  onOpenDrawer: () => void;
   onExitClick: () => void;
 }
 
@@ -16,6 +19,9 @@ export function CbtHeader({
   studentName,
   isOnline,
   secondsLeft,
+  answeredCount,
+  totalQuestions,
+  onOpenDrawer,
   onExitClick,
 }: CbtHeaderProps) {
   const hrs = Math.floor(secondsLeft / 3600);
@@ -41,9 +47,9 @@ export function CbtHeader({
 
   return (
     <header className="sticky top-0 z-30 bg-white border-b border-slate-200 shadow-xs">
-      <div className="max-w-7xl mx-auto px-3 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div className="max-w-7xl mx-auto px-3 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-2.5">
         {/* Kiri: Identitas Platform & Ujian */}
-        <div className="flex items-center gap-3 min-w-0">
+        <div className="flex items-center gap-2.5 min-w-0">
           <div className="w-9 h-9 rounded-xl bg-primary text-white flex items-center justify-center shrink-0">
             <GraduationCap className="w-5 h-5" />
           </div>
@@ -55,10 +61,20 @@ export function CbtHeader({
           </div>
         </div>
 
-        {/* Tengah/Kanan: Timer, Koneksi, Peserta, Keluar */}
+        {/* Kanan: Daftar Soal (Mobile/Tablet) + Timer + Koneksi + Peserta + Keluar */}
         <div className="flex items-center gap-2 sm:gap-3 ml-auto">
+          {/* Tombol Daftar Soal sejajar dengan Timer pada Tablet & Smartphone */}
+          <button
+            type="button"
+            onClick={onOpenDrawer}
+            className="lg:hidden inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold text-slate-800 hover:bg-slate-100"
+          >
+            <LayoutGrid className="w-3.5 h-3.5 text-primary shrink-0" />
+            <span>{answeredCount}/{totalQuestions}</span>
+          </button>
+
           {/* Timer HH:MM:SS */}
-          <div className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border font-mono font-bold text-xs sm:text-sm ${timerStyle}`}>
+          <div className={`inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl border font-mono font-bold text-xs sm:text-sm ${timerStyle}`}>
             {isUnder5Min ? <AlertTriangle className="w-4 h-4 shrink-0" /> : <Clock className="w-4 h-4 shrink-0" />}
             <span>{formattedTime}</span>
           </div>
@@ -88,7 +104,7 @@ export function CbtHeader({
           <button
             type="button"
             onClick={onExitClick}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 text-xs font-semibold text-red-600 hover:bg-red-50 transition"
+            className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl border border-slate-200 text-xs font-semibold text-red-600 hover:bg-red-50 transition"
           >
             <LogOut className="w-3.5 h-3.5" />
             <span className="hidden sm:inline">Keluar</span>
@@ -96,7 +112,6 @@ export function CbtHeader({
         </div>
       </div>
 
-      {/* Peringatan Waktu < 5 Menit */}
       {isUnder5Min && (
         <div className="bg-red-600 text-white text-xs font-semibold text-center py-1 px-3">
           Perhatian: Waktu ujian tersisa kurang dari 5 menit! Segera periksa dan selesaikan jawaban Anda.
