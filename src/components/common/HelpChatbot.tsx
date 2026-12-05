@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import { Bot, MessageCircle, Send, X } from 'lucide-react';
 
 interface ChatMessage {
@@ -68,6 +69,7 @@ function findReply(input: string): string {
 }
 
 export function HelpChatbot() {
+  const location = useLocation();
   const [open, setOpen] = useState(false);
   const [input, setInput] = useState('');
   const [messages, setMessages] = useState<ChatMessage[]>([
@@ -93,6 +95,11 @@ export function HelpChatbot() {
     setMessages((prev) => [...prev, userMsg, botMsg]);
     setInput('');
   };
+
+  // Sembunyikan chatbot saat siswa sedang mengerjakan kuis CBT
+  if (/^\/siswa\/kuis\/[^/]+/.test(location.pathname)) {
+    return null;
+  }
 
   return (
     <div className="fixed bottom-4 right-4 z-[90] font-student">

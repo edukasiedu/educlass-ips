@@ -77,32 +77,38 @@ export function StudentAchievementsPage() {
     for (const q of quizList) {
       if (q.id in quizBestScores) {
         doneCount += 1;
-        pts += 10; // selesai kuis
-        if (quizBestScores[q.id] >= 80) {
-          pts += 20; // bonus nilai >= 80
-        }
+        pts += 10;
+        if (quizBestScores[q.id] >= 80) pts += 20;
       }
     }
     return { pts, doneCount };
   };
 
+  const completedMaterials = materials.filter((m) => completedMatIds.has(m.id));
+  const hasEnvironmentBadge = completedMaterials.some((m) =>
+    `${m.topic} ${m.title}`.toLowerCase().includes('lingkungan')
+  );
+  const hasCultureBadge = completedMaterials.some((m) =>
+    /(budaya|keragaman|masyarakat|sosial)/i.test(`${m.topic} ${m.title}`)
+  );
+
   return (
-    <div className="space-y-6">
-      <div className="bg-gradient-to-r from-amber-400 to-yellow-500 rounded-3xl p-6 text-slate-900 flex items-center justify-between shadow-sm">
-        <div>
-          <h1 className="text-2xl font-extrabold">Pencapaian Belajarku</h1>
-          <p className="text-sm font-semibold text-amber-950">
-            Rincian poin otomatis per Bab & Subbab (Materi + Kuis) serta koleksi lencanamu!
+    <div className="space-y-6 pb-16 sm:pb-6">
+      <div className="bg-gradient-to-r from-amber-400 to-yellow-500 rounded-3xl p-5 sm:p-6 text-slate-900 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm">
+        <div className="space-y-1">
+          <h1 className="text-xl sm:text-2xl font-extrabold">Pencapaian Belajarku</h1>
+          <p className="text-xs sm:text-sm font-semibold text-amber-950">
+            Rincian poin otomatis per Bab & Subbab (Materi + Kuis) serta koleksi lencanamu.
           </p>
         </div>
-        <div className="bg-white/85 rounded-2xl px-5 py-3 text-center">
+        <div className="bg-white/90 rounded-2xl px-5 py-3 text-center self-start sm:self-auto shrink-0">
           <Star className="w-6 h-6 text-amber-500 mx-auto" />
           <div className="text-2xl font-extrabold">{totalPoints}</div>
           <div className="text-xs font-bold">Total Poin</div>
         </div>
       </div>
 
-      {/* Poin Per Bab & Subbab (Materi + Kuis) */}
+      {/* Poin Per Bab & Subbab */}
       <div className="space-y-3">
         <h2 className="text-lg font-extrabold text-slate-900 flex items-center gap-2">
           <BookOpen className="w-5 h-5 text-primary" /> Poin Berdasarkan Bab & Subbab
@@ -123,21 +129,21 @@ export function StudentAchievementsPage() {
               const chSubs = subchapters.filter((s) => s.chapter_id === ch.id);
 
               return (
-                <div key={ch.id} className="bg-surface p-5 rounded-2xl border border-slate-200 space-y-3">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div>
-                      <h3 className="font-extrabold text-slate-900">{ch.title}</h3>
+                <div key={ch.id} className="bg-surface p-4 sm:p-5 rounded-2xl border border-slate-200 space-y-3">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div className="min-w-0">
+                      <h3 className="font-extrabold text-slate-900 break-words">{ch.title}</h3>
                       <p className="text-xs text-slate-500">
                         {chDone}/{chMats.length} materi selesai • {chQuizStats.doneCount}/{chQuizzes.length} kuis dikerjakan
                       </p>
                     </div>
-                    <span className="px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-extrabold">
+                    <span className="self-start sm:self-auto px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-extrabold shrink-0">
                       {chTotalPoints} Poin
                     </span>
                   </div>
 
                   {chSubs.length > 0 && (
-                    <div className="grid sm:grid-cols-2 gap-2 pt-2 border-t border-slate-100">
+                    <div className="grid sm:grid-cols-2 gap-2.5 pt-2 border-t border-slate-100">
                       {chSubs.map((sub) => {
                         const subMats = materials.filter((m) => m.subchapter_id === sub.id);
                         const subDone = subMats.filter((m) => completedMatIds.has(m.id)).length;
@@ -150,13 +156,16 @@ export function StudentAchievementsPage() {
                           subQuizStats.doneCount === subQuizzes.length;
 
                         return (
-                          <div key={sub.id} className="p-3 rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-between gap-2">
-                            <div className="flex items-start gap-2 min-w-0">
+                          <div
+                            key={sub.id}
+                            className="p-3 rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-between gap-3"
+                          >
+                            <div className="flex items-start gap-2 min-w-0 flex-1">
                               <CheckCircle2
                                 className={`w-4 h-4 shrink-0 mt-0.5 ${allDone ? 'text-success' : 'text-slate-300'}`}
                               />
                               <div className="min-w-0">
-                                <div className="text-xs font-bold text-slate-700 truncate">{sub.title}</div>
+                                <div className="text-xs font-bold text-slate-700 break-words">{sub.title}</div>
                                 <div className="text-[11px] text-slate-400">
                                   {subDone}/{subMats.length} materi • {subQuizStats.doneCount}/{subQuizzes.length} kuis
                                 </div>
@@ -183,18 +192,22 @@ export function StudentAchievementsPage() {
             const hasHighQuiz = Object.values(quizBestScores).some((s) => s >= 80);
             const earned =
               earnedIds.has(b.id) ||
+              (b.badge_name === 'Penjelajah Cilik' && completedMatIds.size >= 1) ||
+              (b.badge_name === 'Rajin Membaca' && completedMatIds.size >= 3) ||
               (b.badge_name === 'Pintar Menjawab' && hasHighQuiz) ||
+              (b.badge_name === 'Peduli Lingkungan' && hasEnvironmentBadge) ||
+              (b.badge_name === 'Sahabat Budaya' && hasCultureBadge) ||
               (b.badge_name === 'Bintang Kelas' && totalPoints >= 100);
             return (
               <div
                 key={b.id}
                 className={`p-5 rounded-2xl border transition ${
-                  earned ? 'bg-surface border-amber-300 shadow-sm' : 'bg-slate-100 border-slate-200 opacity-60'
+                  earned ? 'bg-surface border-amber-300 shadow-sm' : 'bg-slate-100 border-slate-200 opacity-65'
                 }`}
               >
                 <div className="flex items-center gap-3 mb-2">
                   <div
-                    className={`w-11 h-11 rounded-xl flex items-center justify-center ${
+                    className={`w-11 h-11 rounded-xl flex items-center justify-center shrink-0 ${
                       earned ? 'bg-amber-100 text-amber-600' : 'bg-slate-200 text-slate-400'
                     }`}
                   >

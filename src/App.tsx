@@ -68,10 +68,18 @@ export default function App() {
               <Route path="materi" element={<StudentMaterialsPage />} />
               <Route path="materi/:id" element={<StudentMaterialDetailPage />} />
               <Route path="kuis" element={<StudentQuizzesPage />} />
-              <Route path="kuis/:id" element={<StudentQuizPlayPage />} />
               <Route path="pencapaian" element={<StudentAchievementsPage />} />
               <Route path="profil" element={<StudentProfilePage />} />
             </Route>
+
+            <Route
+              path="/siswa/kuis/:id"
+              element={
+                <ProtectedRoute allowedRole="student">
+                  <StudentQuizPlayPage />
+                </ProtectedRoute>
+              }
+            />
 
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>

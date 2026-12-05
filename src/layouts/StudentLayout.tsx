@@ -71,7 +71,7 @@ export function StudentLayout() {
   return (
     <div className="min-h-screen flex bg-background text-ink font-student">
       {/* Sidebar Desktop (Menyesuaikan tampilan Admin/Guru) */}
-      <aside className="hidden lg:flex lg:flex-col lg:w-64 bg-surface border-r border-slate-200 p-4">
+      <aside className="hidden lg:flex lg:flex-col lg:w-64 lg:sticky lg:top-0 lg:h-screen lg:overflow-y-auto shrink-0 bg-surface border-r border-slate-200 p-4">
         <div className="flex items-center gap-2.5 px-2 py-3 mb-6">
           <div className="w-9 h-9 rounded-xl bg-primary text-white flex items-center justify-center">
             <GraduationCap className="w-5 h-5" />
@@ -131,7 +131,7 @@ export function StudentLayout() {
 
       {/* Main Content */}
       <div className="flex-1 flex flex-col min-w-0">
-        <header className="lg:hidden bg-surface border-b border-slate-200 px-4 py-3 flex items-center justify-between">
+        <header className="lg:hidden sticky top-0 z-30 bg-surface border-b border-slate-200 px-4 py-3 flex items-center justify-between">
           <div className="flex items-center gap-2">
             <GraduationCap className="w-6 h-6 text-primary" />
             <span className="font-extrabold text-slate-900">EDUCLASS IPS</span>
@@ -149,7 +149,7 @@ export function StudentLayout() {
         </header>
 
         {open && (
-          <div className="lg:hidden bg-surface border-b border-slate-200 px-4 py-3 space-y-1">
+          <div className="lg:hidden sticky top-[57px] z-20 bg-surface border-b border-slate-200 px-4 py-3 space-y-1 shadow-md">
             {navItems.map((item) => {
               const Icon = item.icon;
               const active =
